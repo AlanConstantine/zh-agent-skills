@@ -1,0 +1,222 @@
+{
+  "version": "0.1.0",
+  "note": "中文 AI 味检测规则表。只做确定性判定（正则/词表/格式），不做主观打分。severity: error=阻断, warn=需处理, info=提示。",
+  "rules": [
+    {
+      "id": "opener-weizhide",
+      "category": "套话开场",
+      "severity": "warn",
+      "pattern": "(值得注意(的是|的是是)|值得一提的是|不难发现|需要指出的是|由此可见)",
+      "message": "典型的 AI 过渡套话，不携带信息",
+      "suggestion": "删掉，直接说结论；或用具体数据开头",
+      "example": "值得注意的是，延迟下降了 40% → 延迟下降 40%。"
+    },
+    {
+      "id": "opener-zhousuo",
+      "category": "套话开场",
+      "severity": "warn",
+      "pattern": "(众所周知|大家都知道|众所皆知)",
+      "message": "用「众所周知」开头是在替读者下判断",
+      "suggestion": "要么给出处，要么删掉这句",
+      "example": ""
+    },
+    {
+      "id": "opener-summary",
+      "category": "套话开场",
+      "severity": "warn",
+      "pattern": "(总而言之|综上所述|总的来说|概括(来说|而言)|换句话说)",
+      "message": "总结套话，段落本身没说清时才需要总结",
+      "suggestion": "删掉；若确需总结，直接写结论",
+      "example": ""
+    },
+    {
+      "id": "opener-letus",
+      "category": "套话开场",
+      "severity": "warn",
+      "pattern": "(让我们(一起)?|接下来让(我们)?|一起来看|接下来我们一同)",
+      "message": "课堂腔的引导句",
+      "suggestion": "直接进入内容",
+      "example": "让我们一起看看 → 直接写内容"
+    },
+    {
+      "id": "opener-suizhe",
+      "category": "套话开场",
+      "severity": "warn",
+      "pattern": "随着.{0,18}(的)?(发展|进步|普及|演进|到来)",
+      "message": "「随着……的发展」是零信息量的开场",
+      "suggestion": "写具体变化：谁、什么时候、变成什么样",
+      "example": "随着大模型的发展 → 2026 年起 MCP 成为工具调用标准"
+    },
+    {
+      "id": "opener-shidai",
+      "category": "套话开场",
+      "severity": "warn",
+      "pattern": "在这个.{0,10}(时代|社会|年代|背景下)",
+      "message": "空洞的时代背景开场",
+      "suggestion": "删掉，或写具体时间点与事件",
+      "example": ""
+    },
+    {
+      "id": "seq-first",
+      "category": "结构癖",
+      "severity": "info",
+      "pattern": "^\\s*(首先|第一)[，,、\\s]",
+      "message": "「首先」式罗列本身没错，但常伴随凑字数",
+      "suggestion": "若只有一条，删掉「首先」；检查是否真的需要分点",
+      "example": ""
+    },
+    {
+      "id": "struct-wulun",
+      "category": "结构癖",
+      "severity": "info",
+      "pattern": "无论是.{1,24}还是",
+      "message": "「无论是 A 还是 B」常用来掩盖没有真正分类",
+      "suggestion": "直接列出 A、B 两种情况及其差异",
+      "example": ""
+    },
+    {
+      "id": "struct-bujin",
+      "category": "结构癖",
+      "severity": "info",
+      "pattern": "不仅.{1,24}(而且|还|也)",
+      "message": "递进句式堆叠，冲淡重点",
+      "suggestion": "拆成两句，各说一件事",
+      "example": ""
+    },
+    {
+      "id": "struct-redefine",
+      "category": "营销腔",
+      "severity": "warn",
+      "pattern": "(重新定义|打破.{0,12}(边界|格局)|开创.{0,12}(新局面|新纪元)|革命性|颠覆性)",
+      "message": "营销腔的大词，无可验证内容",
+      "suggestion": "换成可度量的事实：指标、时间、对比",
+      "example": ""
+    },
+    {
+      "id": "buzzword-pingtai",
+      "category": "黑话",
+      "severity": "warn",
+      "pattern": "(赋能|使能|抓手|颗粒度|底层逻辑|组合拳|打法|拉通|对齐一下)",
+      "message": "互联网黑话，读者需要二次翻译",
+      "suggestion": "说清具体动作和对象",
+      "example": "赋能业务 → 帮 X 团队把 Y 流程从 3 天缩到 1 天"
+    },
+    {
+      "id": "buzzword-governance",
+      "category": "黑话",
+      "severity": "warn",
+      "pattern": "(降本增效|提质增效|顶层设计|心法|方法论体系)",
+      "message": "管理黑话，缺少落地对象",
+      "suggestion": "写明省了谁的钱/时间、省多少",
+      "example": ""
+    },
+    {
+      "id": "empty-adj",
+      "category": "空洞形容",
+      "severity": "warn",
+      "pattern": "(强大的|高效的|灵活的|丝滑|极致|无缝(集成|对接)?|开箱即用|一站式|全链路)",
+      "message": "空洞形容词，不携带可比信息",
+      "suggestion": "换成数字或可复现的行为描述",
+      "example": "丝滑的体验 → 首屏 300ms 内可交互"
+    },
+    {
+      "id": "empty-deep",
+      "category": "空洞形容",
+      "severity": "warn",
+      "pattern": "(深入探讨|全面解析|深度剖析|全方位(介绍|解析)|系统性梳理)",
+      "message": "标题党式动词，不说明深度",
+      "suggestion": "写明覆盖范围与不覆盖的范围",
+      "example": ""
+    },
+    {
+      "id": "filler-zhizai",
+      "category": "填充词",
+      "severity": "warn",
+      "pattern": "(旨在|致力于)",
+      "message": "「旨在/致力于」表达意图而非结果",
+      "suggestion": "写成已经完成或正在做的事",
+      "example": "旨在提升性能 → 把 P99 从 800ms 降到 210ms"
+    },
+    {
+      "id": "filler-jinyibu",
+      "category": "填充词",
+      "severity": "info",
+      "pattern": "(进一步地|在此基础上|与此同时|由此来看)",
+      "message": "过渡填充词，多数可直接删",
+      "suggestion": "删掉后检查句子是否仍然通顺",
+      "example": ""
+    },
+    {
+      "id": "redundant-jinxing",
+      "category": "冗余",
+      "severity": "warn",
+      "pattern": "进行(了)?(一次|一个)?[\u4e00-\u9fff]{0,4}(地|的)?(操作|处理|分析|检查|评估|优化)",
+      "message": "「进行 X」是弱动词结构，中间插修饰词后更臃肿",
+      "suggestion": "直接用动词：检查、优化、评估",
+      "example": "对配置进行了深入的检查 → 仔细检查了配置"
+    },
+    {
+      "id": "redundant-tongguo",
+      "category": "冗余",
+      "severity": "info",
+      "pattern": "通过.{1,24}的(方式|方法|手段)",
+      "message": "「通过……的方式」可压缩",
+      "suggestion": "改成「用 X 做 Y」",
+      "example": ""
+    },
+    {
+      "id": "punct-multi-exclaim",
+      "category": "标点",
+      "severity": "warn",
+      "pattern": "(！{2,}|!{2,}|？{2,}|\\?{2,})",
+      "message": "连续感叹/问号是情绪填充",
+      "suggestion": "保留一个，或用事实加强语气",
+      "example": ""
+    },
+    {
+      "id": "punct-multi-ellipsis",
+      "category": "标点",
+      "severity": "warn",
+      "pattern": "(。{2,}|…{2,}|\\.{4,})",
+      "message": "连续省略号/句号",
+      "suggestion": "删到只剩一个，或改写句子",
+      "example": ""
+    },
+    {
+      "id": "punct-dup-comma",
+      "category": "标点",
+      "severity": "error",
+      "pattern": "(，{2,}|、{2,}|,{2,}|；{2,}|;{2,})",
+      "message": "连续标点，通常是生成残留",
+      "suggestion": "删掉多余标点",
+      "example": "很好，，但是 → 很好，但是"
+    },
+    {
+      "id": "punct-halfwidth-in-zh",
+      "category": "标点",
+      "severity": "warn",
+      "pattern": "[\u4e00-\u9fff][,;:?!](?=[\u4e00-\u9fff])",
+      "message": "中文句子中夹了半角标点",
+      "suggestion": "改为全角：，；：？！",
+      "example": "很好,但是 → 很好，但是"
+    },
+    {
+      "id": "format-space-zh-en",
+      "category": "中英排版",
+      "severity": "info",
+      "pattern": "(?<=[\u4e00-\u9fff])(?=[A-Za-z0-9])",
+      "message": "中文与英文/数字之间缺空格",
+      "suggestion": "按中文技术文档规范加一个空格",
+      "example": "使用MCP → 使用 MCP"
+    },
+    {
+      "id": "format-space-en-zh",
+      "category": "中英排版",
+      "severity": "info",
+      "pattern": "(?<=[A-Za-z0-9])(?=[\u4e00-\u9fff])",
+      "message": "英文/数字与中文之间缺空格",
+      "suggestion": "按中文技术文档规范加一个空格",
+      "example": "MCP服务 → MCP 服务"
+    }
+  ]
+}

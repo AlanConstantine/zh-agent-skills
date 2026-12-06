@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 全部 skill 的验收测试（逐目录跑，无需 pytest）
+        run: |
+          total=0
+          for d in skills/*/proofs; do
+            echo "::group::$(dirname $d)"
+            python -m unittest discover -s "$d" -p "test_*.py" -v
+            echo "::endgroup::"
+          done
+
+      - name: 用例总数回归门限（防止测试被惄掉）
+        run: |
+          n=$(python -m unittest discover -s skills/zh-deai/proofs -p 'test_*.py' 2>&1 | grep -oE 'Ran [0-9]+ tests' | grep -oE '[0-9]+')
+          m=$(python -m unittest discover -s skills/zh-acceptance-report/proofs -p 'test_*.py' 2>&1 | grep -oE 'Ran [0-9]+ tests' | grep -oE '[0-9]+')
+          k=$(python -m unittest discover -s skills/zh-tech-doc/proofs -p 'test_*.py' 2>&1 | grep -oE 'Ran [0-9]+ tests' | grep -oE '[0-9]+')
+          sum=$((n + m + k))
+          echo "测试总数：$sum"
+          if [ "$sum" -lt 40 ]; then echo "测试少于 40 条，验收覆盖面下降"; exit 1; fi
+
+      - name: 验收闸门（任一红灯即失败）
+        run: |
+          python -m skcheck all
+
+      - name: 严格模式（warn 也阻断）
+        run: |
+          python -m skcheck all --strict
+
+      - name: 文档结构检查
+        run: |
+          python skills/zh-tech-doc/struct_check.py README.md README.en.md CONTRIBUTING.md docs/*.md skills/*/SKILL.md
