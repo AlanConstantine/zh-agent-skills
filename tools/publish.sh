@@ -22,6 +22,12 @@ CREATE=1
 
 cd "$ROOT"
 
+if [[ "$CREATE" == "1" && -z "${GITHUB_TOKEN:-}" ]]; then
+  echo "✗ 需要 GITHUB_TOKEN 环境变量才能自动建仓。" >&2
+  echo "  或者仓库已手建好，跑：$0 --no-create" >&2
+  exit 1
+fi
+
 # 发布前必须全绿
 echo "▶ 验收闸门"
 python3 -m skcheck all --strict
