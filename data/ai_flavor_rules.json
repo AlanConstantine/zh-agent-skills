@@ -150,7 +150,7 @@
       "id": "redundant-jinxing",
       "category": "冗余",
       "severity": "warn",
-      "pattern": "进行(了)?(一次|一个)?[\u4e00-\u9fff]{0,4}(地|的)?(操作|处理|分析|检查|评估|优化)",
+      "pattern": "进行(了)?(一次|一个)?[一-鿿]{0,4}(地|的)?(操作|处理|分析|检查|评估|优化)",
       "message": "「进行 X」是弱动词结构，中间插修饰词后更臃肿",
       "suggestion": "直接用动词：检查、优化、评估",
       "example": "对配置进行了深入的检查 → 仔细检查了配置"
@@ -195,7 +195,7 @@
       "id": "punct-halfwidth-in-zh",
       "category": "标点",
       "severity": "warn",
-      "pattern": "[\u4e00-\u9fff][,;:?!](?=[\u4e00-\u9fff])",
+      "pattern": "[一-鿿][,;:?!](?=[一-鿿])",
       "message": "中文句子中夹了半角标点",
       "suggestion": "改为全角：，；：？！",
       "example": "很好,但是 → 很好，但是"
@@ -204,7 +204,7 @@
       "id": "format-space-zh-en",
       "category": "中英排版",
       "severity": "info",
-      "pattern": "(?<=[\u4e00-\u9fff])(?=[A-Za-z0-9])",
+      "pattern": "(?<=[一-鿿])(?=[A-Za-z0-9])",
       "message": "中文与英文/数字之间缺空格",
       "suggestion": "按中文技术文档规范加一个空格",
       "example": "使用MCP → 使用 MCP"
@@ -213,10 +213,73 @@
       "id": "format-space-en-zh",
       "category": "中英排版",
       "severity": "info",
-      "pattern": "(?<=[A-Za-z0-9])(?=[\u4e00-\u9fff])",
+      "pattern": "(?<=[A-Za-z0-9])(?=[一-鿿])",
       "message": "英文/数字与中文之间缺空格",
       "suggestion": "按中文技术文档规范加一个空格",
       "example": "MCP服务 → MCP 服务"
+    },
+    {
+      "id": "honesty-perform",
+      "category": "结构癖",
+      "severity": "warn",
+      "pattern": "((写|摆)?在?前面[，,]?\\s*(不|别|绝)?(夸大|吹|灌水))|(诚实(地|的)?说)|(坦白(讲|说))|(不吹不黑)|(实事求是地说)|(刻意保持克制)|(Honest limitations)|(on purpose,)|Boundary, first",
+      "message": "宣称自己诚实，本身就是最典型的 AI 腔",
+      "suggestion": "把限制直接写出来，不要给「我很诚实」这件事单独开一节或加标注",
+      "example": "边界（写在前面，不夸大）→ 直接叫「限制」，下面列条目"
+    },
+    {
+      "id": "key-point-cliche",
+      "category": "空洞形容",
+      "severity": "warn",
+      "pattern": "((真正|最)?(关键|核心|根本)(在于|是))|(本质上(是|就是))|(归根结底)|(问题的核心)|(重点在于)",
+      "message": "「关键在于」类断言通常替代了论证",
+      "suggestion": "删掉引导词直接说内容，或补上支撑它的数据",
+      "example": "关键在于证据可复现 → 每条判定附一条能直接跑的命令"
+    },
+    {
+      "id": "only-one-thing",
+      "category": "营销腔",
+      "severity": "info",
+      "pattern": "(只做一件事|只解决(一个|一)件事|唯一(的目标|重点是)|我们(的)?使命|彻底(改变|颠覆|重新定义))",
+      "message": "「只做一件事」是产品文案套路，不是技术文档语言",
+      "suggestion": "说清楚它做什么、不做什么，不要用使命式表述",
+      "example": "这个仓库只做一件事：每条规则都配检查器 → 每条规则都配一个检查器和测试"
+    },
+    {
+      "id": "negation-parallel",
+      "category": "结构癖",
+      "severity": "info",
+      "pattern": "不是[^。\\n，,]{1,24}[，,]\\s*(而是|而只是|是)",
+      "message": "「不是 A，是 B」的否定式对仗是高频 AI 句式",
+      "suggestion": "直接说 B；确实需要对比时，把 A 和 B 分开写成两条",
+      "example": "不写「本 skill 帮你写得更自然」这种话。给命令，给退出码。→ 去掉否定式，只留正面陈述"
+    },
+    {
+      "id": "slogan-line",
+      "category": "结构癖",
+      "severity": "info",
+      "pattern": "^[\\u4e00-\\u9fa5]{2,6}[，,][\\u4e00-\\u9fa5]{2,6}。$",
+      "message": "整行只有两个短分句加句号，是口号收尾，不承载信息",
+      "suggestion": "并进上一句，或补成能执行的完整陈述",
+      "example": "给命令，给退出码。→ 删掉，或写成「每条判定都给出一条可复跑的命令和退出码」"
+    },
+    {
+      "id": "table-emoji-label",
+      "category": "结构癖",
+      "severity": "info",
+      "pattern": "[|｜]\\s*(✅|❌|⚠️|🔴|🟢|✔️|✗)\\s*[|｜]",
+      "message": "用 emoji 当表格里的状态标签，可读性和可检索性都差",
+      "suggestion": "换成文字状态（通过/拦截/警告），或交给检查器的退出码和 CI 标记",
+      "example": "| ✅ | → | 通过 |"
+    },
+    {
+      "id": "dash-double",
+      "category": "标点",
+      "severity": "info",
+      "pattern": "——[^\\n]*——",
+      "message": "一行里出现两个以上破折号插入语，读起来像在堆叠解释",
+      "suggestion": "拆成两句，或把插入内容挪进括号、脚注",
+      "example": "这条线——短期收线——失败成本被封在三个月内 → 这条线是短期收线，失败成本封在三个月内"
     }
   ]
 }

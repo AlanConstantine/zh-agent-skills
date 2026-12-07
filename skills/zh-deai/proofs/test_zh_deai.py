@@ -109,6 +109,63 @@ class TestCleanTextPasses(unittest.TestCase):
                          "after.md 在 --strict 下应通过")
 
 
+class TestStructuralStyleRules(unittest.TestCase):
+    """结构上的 AI 味：套话词干净、但读起来仍是 AI 写的。
+
+    这一类最初完全抓不到——旧规则表只查词，不查写法。
+    下面每条规则都对应一个在自家文档里真实出现过、却被评为 0 命中的写法。
+    """
+
+    EXPECTED = {
+        "honesty-perform",     # 宣称自己诚实 / 单独开一节讲边界
+        "only-one-thing",      # 「只做一件事」的使命式表述
+        "key-point-cliche",    # 关键在于 / 核心在于 / 本质上
+        "negation-parallel",   # 不是 A，是 B
+        "slogan-line",         # 整行只有两个短分句加句号
+        "table-emoji-label",   # 表格里用 emoji 当状态标签
+        "dash-double",         # 一行里两个破折号插入语
+    }
+
+    def setUp(self):
+        self.rules = load_rules()
+        text = (FIXTURES / "before_style.md").read_text(encoding="utf-8")
+        self.findings = lint_text(text, self.rules)
+        self.hit = {f.rule for f in self.findings}
+
+    def test_every_new_rule_has_a_case(self):
+        """没有用例的规则等于没验收——这是本仓库自己的规矩。"""
+        missing = self.EXPECTED - self.hit
+        self.assertFalse(missing, f"以下结构规则应命中却没命中：{sorted(missing)}")
+
+    def test_new_rules_exist_in_the_table(self):
+        ids = {r.id for r in self.rules}
+        self.assertFalse(self.EXPECTED - ids, f"规则表里缺：{sorted(self.EXPECTED - ids)}")
+
+    def test_structural_rules_are_not_blocking(self):
+        """写法问题不能阻断 CI——只有硬错误（如「，，」）才该红。"""
+        for f in self.findings:
+            if f.rule in self.EXPECTED:
+                self.assertNotEqual(
+                    f.severity, "error",
+                    f"{f.rule} 是风格提示，不应升为 error，否则会误伤 CI",
+                )
+
+    def test_clean_doc_triggers_no_structural_rule(self):
+        """改好的稿子不能被新规则误伤，否则新规则比旧规则更烦人。"""
+        text = (FIXTURES / "after.md").read_text(encoding="utf-8")
+        hit = {f.rule for f in lint_text(text, self.rules)}
+        self.assertFalse(self.EXPECTED & hit,
+                         f"after.md 被结构规则误伤：{sorted(self.EXPECTED & hit)}")
+
+    def test_rule_table_still_well_formed_after_extension(self):
+        """扩表之后，每条规则仍必须有可执行建议和规范 id。"""
+        import re as _re
+        for r in self.rules:
+            self.assertTrue(r.suggestion.strip(), f"{r.id} 缺 suggestion")
+            self.assertRegex(r.id, r"^[a-z0-9]+(-[a-z0-9]+)*$", f"id 命名不规范：{r.id}")
+            self.assertIn(r.severity, {"error", "warn", "info"}, f"{r.id} severity 非法")
+
+
 class TestFalsePositiveGuards(unittest.TestCase):
     """三条最容易误伤的情况，必须有测试兜住。"""
 

@@ -57,7 +57,7 @@
 ## 当前状态（2026-12-06）
 
 - [x] 3 个 skill，各带可运行检查器
-- [x] 40 项测试，全部通过（`python3 -m unittest`，无第三方依赖）
+- [x] 45 项测试，全部通过（`python3 -m unittest`，无第三方依赖）
 - [x] 验收闸门 `python3 -m skcheck all` 全绿，退出码可接 CI
 - [x] GitHub Actions 在 Python 3.10 / 3.12 / 3.13 上跑测试与闸门
 - [ ] 公开发布

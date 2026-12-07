@@ -35,7 +35,7 @@ jobs:
           k=$(python -m unittest discover -s skills/zh-tech-doc/proofs -p 'test_*.py' 2>&1 | grep -oE 'Ran [0-9]+ tests' | grep -oE '[0-9]+')
           sum=$((n + m + k))
           echo "测试总数：$sum"
-          if [ "$sum" -lt 40 ]; then echo "测试少于 40 条，验收覆盖面下降"; exit 1; fi
+          if [ "$sum" -lt 45 ]; then echo "测试少于 45 条，验收覆盖面下降"; exit 1; fi
 
       - name: 验收闸门（任一红灯即失败）
         run: |
