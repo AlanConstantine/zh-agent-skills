@@ -2,6 +2,11 @@
 
 中文 Agent Skills 工具箱 —— **每个 skill 都带一个能真跑的验收脚本**。
 
+[![CI](https://github.com/AlanConstantine/zh-agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/AlanConstantine/zh-agent-skills/actions)
+[![proofgate](https://github.com/AlanConstantine/zh-agent-skills/actions/workflows/proofgate.yml/badge.svg)](https://github.com/AlanConstantine/zh-agent-skills/actions)
+
+这个仓库的 PR 也过 [proofgate](https://github.com/AlanConstantine/proofgate) 的闸门（查 AI 改动有没有证据），判决书在 Actions 里。
+
 [English](README.en.md)
 
 ## 为什么做这个
